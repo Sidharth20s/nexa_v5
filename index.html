@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#112240">
+  <title>NexaBank — Net banking, made clear</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #112240;
+      --paper: #f1f3f6;
+      --white: #fff;
+      --gold: #c98200;
+      --green: #1f7a4d;
+      --red: #b3261e;
+      --muted: #596579;
+      --line: #d7dce4;
+      --focus: #155eef;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    h1, h2, h3, .balance-amount {
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 4px; font-size: clamp(1.7rem, 4vw, 2.2rem); }
+    h2 { margin-bottom: 16px; font-size: 1.45rem; }
+    h3 { margin-bottom: 8px; font-size: 1.15rem; }
+
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .page { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 56px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid var(--gold);
+      border-radius: 7px;
+      color: var(--gold);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    .brand-name { margin: 0; font-size: 1.2rem; font-weight: 750; letter-spacing: .01em; }
+    .brand-note, .muted, .eyebrow { color: var(--muted); }
+    .brand-note { margin: 0; font-size: .83rem; }
+    .topbar-user { display: flex; align-items: center; gap: 14px; text-align: right; }
+    .topbar-user p { margin: 0; }
+    .topbar-user strong { display: block; }
+    .eyebrow { margin-bottom: 5px; font-size: .76rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+    .card { border: 1px solid var(--line); border-radius: 7px; background: var(--white); }
+
+    .auth-wrap { display: grid; min-height: 65vh; place-items: center; }
+    .auth-card { width: min(440px, 100%); padding: 28px; }
+    .auth-card > p { color: var(--muted); }
+    .auth-card .brand { margin-bottom: 28px; }
+    .auth-card form { display: grid; gap: 15px; }
+    .field { display: grid; gap: 6px; }
+    label { font-size: .9rem; font-weight: 650; }
+    input, textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #aeb7c5;
+      border-radius: 6px;
+      background: var(--white);
+      color: var(--ink);
+    }
+    textarea { min-height: 88px; resize: vertical; }
+    input::placeholder, textarea::placeholder { color: #788396; }
+    .button {
+      min-height: 42px;
+      padding: 9px 15px;
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      background: var(--ink);
+      color: var(--white);
+      font-weight: 700;
+    }
+    .button:hover { background: #1b355e; }
+    .button.secondary { background: var(--white); color: var(--ink); }
+    .button.secondary:hover { background: #f5f7fa; }
+    .button.danger { border-color: var(--red); background: var(--white); color: var(--red); }
+    .button.danger:hover { background: #fff6f5; }
+    .button.small { min-height: 34px; padding: 5px 9px; font-size: .85rem; }
+    .text-button { padding: 4px; border: 0; background: none; color: #174e8c; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .auth-switch { margin: 18px 0 0; text-align: center; }
+    .auth-message { min-height: 24px; margin: 14px 0 0; color: var(--muted); font-size: .92rem; }
+    .auth-message.error { color: var(--red); }
+
+    .balance-card {
+      margin-bottom: 24px;
+      padding: 25px 28px;
+      border: 1px solid var(--line);
+      border-left: 6px solid var(--gold);
+      border-radius: 7px;
+      background: var(--white);
+    }
+    .balance-amount { margin: 3px 0 19px; font-size: clamp(2.2rem, 6vw, 3.2rem); line-height: 1.12; }
+    .account-details { display: flex; flex-wrap: wrap; gap: 12px 40px; }
+    .account-details p { margin: 0; }
+    .account-details strong { display: block; overflow-wrap: anywhere; }
+    .section { margin-top: 24px; padding: 22px; }
+    .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .product-card { min-height: 112px; padding: 16px; border: 1px solid var(--line); border-radius: 6px; }
+    .product-card p { margin-bottom: 0; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .split { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 20px; align-items: start; }
+    .form-stack { display: grid; gap: 13px; }
+    .message { min-height: 24px; margin: 12px 0 0; color: var(--muted); }
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th { background: #f7f8fa; color: #34415a; font-size: .82rem; font-weight: 750; white-space: nowrap; }
+    td { font-size: .91rem; }
+    tr:last-child td { border-bottom: 0; }
+    .numeric { text-align: right; white-space: nowrap; }
+    .money-in { color: var(--green); font-weight: 700; }
+    .money-out { color: var(--red); font-weight: 700; }
+    .empty-state { margin: 0; padding: 24px 12px; color: var(--muted); text-align: center; }
+    .admin-product-list { display: grid; gap: 10px; margin-top: 20px; }
+    .admin-product { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 13px; border: 1px solid var(--line); border-radius: 6px; }
+    .admin-product p { margin: 0; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .status { padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: .79rem; }
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 5;
+      max-width: min(440px, calc(100% - 40px));
+      padding: 12px 16px;
+      border: 1px solid #aeb7c5;
+      border-radius: 6px;
+      background: var(--white);
+      color: var(--ink);
+    }
+    .toast.error { border-color: var(--red); color: var(--red); }
+    .hidden { display: none !important; }
+    footer { margin-top: 28px; color: var(--muted); font-size: .83rem; text-align: center; }
+
+    @media (max-width: 700px) {
+      .page { width: min(100% - 22px, 1120px); padding-top: 20px; }
+      .topbar { align-items: flex-start; }
+      .topbar-user { align-items: flex-end; flex-direction: column; gap: 6px; font-size: .9rem; }
+      .split { grid-template-columns: 1fr; }
+      .section { padding: 16px; }
+      .balance-card { padding: 21px 18px; }
+      .account-details { gap: 12px 24px; }
+      .auth-card { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <main id="app" class="page" aria-live="polite">
+    <div class="auth-wrap"><p class="muted">Loading NexaBank…</p></div>
+  </main>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+  <script>
+    const SUPABASE_URL = 'https://hfddwenclqbgajrqxdta.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_bbqgenpJibWwIuZQHMmUvA_fdhmBqzd';
+
+    const app = document.getElementById('app');
+    const toast = document.getElementById('toast');
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let authMode = 'login';
+    let currentUser = null;
+    let toastTimer;
+    let loadGeneration = 0;
+
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[character]);
+    }
+
+    function money(value) {
+      const amount = Number(value);
+      return new Intl.NumberFormat('en-IN', {
+        style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2
+      }).format(Number.isFinite(amount) ? amount : 0);
+    }
+
+    function dateTime(value) {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('en-IN', {
+        dateStyle: 'medium', timeStyle: 'short'
+      });
+    }
+
+    function showToast(message, isError) {
+      toast.textContent = message;
+      toast.classList.toggle('error', Boolean(isError));
+      toast.classList.remove('hidden');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.add('hidden'), 5000);
+    }
+
+    function renderAuth(message, isError) {
+      const signingUp = authMode === 'signup';
+      app.innerHTML = `
+        <div class="auth-wrap">
+          <section class="card auth-card" aria-labelledby="auth-title">
+            <div class="brand">
+              <span class="brand-mark" aria-hidden="true">N</span>
+              <div><p class="brand-name">NexaBank</p><p class="brand-note">A clear view of your money</p></div>
+            </div>
+            <p class="eyebrow">Demo banking</p>
+            <h1 id="auth-title">${signingUp ? 'Create an account' : 'Welcome back'}</h1>
+            <p>${signingUp ? 'Join NexaBank to explore simple, transparent banking.' : 'Log in to view your account and offerings.'}</p>
+            <form id="auth-form">
+              ${signingUp ? `<div class="field"><label for="full-name">Full name</label><input id="full-name" name="fullName" autocomplete="name" maxlength="120" required></div>` : ''}
+              <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+              <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="${signingUp ? 'new-password' : 'current-password'}" minlength="6" required></div>
+              <button class="button" type="submit">${signingUp ? 'Create account' : 'Log in'}</button>
+            </form>
+            <p class="auth-switch">${signingUp ? 'Already have an account?' : 'New to NexaBank?'}
+              <button class="text-button" type="button" data-action="toggle-auth">${signingUp ? 'Log in' : 'Create an account'}</button>
+            </p>
+            <p class="auth-message${isError ? ' error' : ''}" id="auth-message" role="status">${esc(message || '')}</p>
+          </section>
+        </div>
+        <footer>For demonstration only. No real money is held or transferred.</footer>`;
+    }
+
+    function setAuthMessage(message, isError) {
+      const element = document.getElementById('auth-message');
+      if (element) {
+        element.textContent = message;
+        element.classList.toggle('error', Boolean(isError));
+      } else {
+        renderAuth(message, isError);
+      }
+    }
+
+    function renderHeader(name, role) {
+      return `
+        <header class="topbar">
+          <div class="brand"><span class="brand-mark" aria-hidden="true">N</span><div>
+            <p class="brand-name">NexaBank</p><p class="brand-note">Passbook banking, made clear</p>
+          </div></div>
+          <div class="topbar-user"><p><span class="muted">${role === 'admin' ? 'Administrator' : 'Welcome'}</span><strong>${esc(name)}</strong></p>
+            <button type="button" class="button secondary small" data-action="logout">Log out</button>
+          </div>
+        </header>`;
+    }
+
+    function renderBalance(profile) {
+      return `
+        <section class="balance-card" aria-labelledby="balance-title">
+          <p class="eyebrow" id="balance-title">Available balance</p>
+          <p class="balance-amount">${esc(money(profile.balance))}</p>
+          <div class="account-details">
+            <p><span class="muted">Customer ID</span><strong>${esc(profile.customer_id)}</strong></p>
+            <p><span class="muted">Account number</span><strong>${esc(profile.account_no)}</strong></p>
+          </div>
+        </section>`;
+    }
+
+    function renderProducts(products, admin) {
+      if (!products.length) return '<p class="empty-state">There are no offerings to show yet.</p>';
+      return `<div class="products-grid">${products.map(product => `
+        <article class="product-card">
+          <h3>${esc(product.title)}</h3>
+          <p>${esc(product.description)}</p>
+          ${admin ? `<button type="button" class="button danger small" data-action="remove-product" data-id="${esc(product.id)}" data-title="${esc(product.title)}">Remove offering</button>` : ''}
+        </article>`).join('')}</div>`;
+    }
+
+    function renderTransactions(transactions) {
+      if (!transactions.length) return '<p class="empty-state">Your transactions will appear here when you start banking.</p>';
+      const kindLabels = { sent: 'Sent', received: 'Received', deposit: 'Deposit', withdrawal: 'Withdrawal' };
+      return `<div class="table-wrap"><table>
+        <thead><tr><th>Date</th><th>Type</th><th class="numeric">Amount</th><th class="numeric">Balance after</th><th>Note</th></tr></thead>
+        <tbody>${transactions.map(transaction => {
+          const incoming = transaction.kind === 'received' || transaction.kind === 'deposit';
+          return `<tr>
+            <td>${esc(dateTime(transaction.created_at))}</td>
+            <td>${esc(kindLabels[transaction.kind] || transaction.kind)}</td>
+            <td class="numeric ${incoming ? 'money-in' : 'money-out'}">${incoming ? '+' : '−'}${esc(money(transaction.amount))}</td>
+            <td class="numeric">${esc(money(transaction.balance_after))}</td>
+            <td>${esc(transaction.note || '—')}</td>
+          </tr>`;
+        }).join('')}</tbody></table></div>`;
+    }
+
+    async function loadUserView(profile, generation) {
+      const [productsResult, transactionsResult] = await Promise.all([
+        supabase.from('products').select('id,title,description,created_at').order('created_at', { ascending: false }),
+        supabase.from('transactions').select('id,kind,amount,balance_after,note,created_at')
+          .eq('user_id', profile.id).order('created_at', { ascending: false }).limit(50)
+      ]);
+      if (generation !== loadGeneration) return;
+      if (productsResult.error || transactionsResult.error) throw productsResult.error || transactionsResult.error;
+      app.innerHTML = `${renderHeader(profile.full_name || 'Customer', 'user')}
+        ${renderBalance(profile)}
+        <section class="card section">
+          <div class="section-heading"><h2>What NexaBank offers</h2></div>
+          ${renderProducts(productsResult.data || [], false)}
+        </section>
+        <section class="split">
+          <div class="card section">
+            <h2>Send money</h2>
+            <form id="transfer-form" class="form-stack">
+              <div class="field"><label for="to-account">Recipient account number</label><input id="to-account" name="toAccount" autocomplete="off" placeholder="NXB1234567890" maxlength="13" required></div>
+              <div class="field"><label for="transfer-amount">Amount (₹)</label><input id="transfer-amount" name="amount" type="number" min="0.01" max="500000" step="0.01" inputmode="decimal" required></div>
+              <div class="field"><label for="transfer-note">Note (optional)</label><input id="transfer-note" name="note" maxlength="240" placeholder="What is this payment for?"></div>
+              <button class="button" type="submit">Send money</button>
+            </form>
+            <p class="message" id="transfer-message" role="status"></p>
+          </div>
+          <div class="card section">
+            <h2>Your transactions</h2>
+            ${renderTransactions(transactionsResult.data || [])}
+          </div>
+        </section>
+        <footer>For demonstration only. No real money is held or transferred.</footer>`;
+    }
+
+    function renderCustomers(customers) {
+      if (!customers.length) return '<p class="empty-state">No customer accounts yet.</p>';
+      return `<div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Customer ID</th><th>Account number</th><th>Role</th><th class="numeric">Balance</th><th>Joined</th><th>Actions</th></tr></thead>
+        <tbody>${customers.map(customer => `<tr>
+          <td>${esc(customer.full_name || '—')}</td><td>${esc(customer.customer_id)}</td><td>${esc(customer.account_no)}</td>
+          <td><span class="status">${esc(customer.role)}</span></td><td class="numeric">${esc(money(customer.balance))}</td>
+          <td>${esc(dateTime(customer.created_at))}</td>
+          <td><div style="display:flex;gap:7px">
+            <button type="button" class="button small" data-action="adjust" data-kind="deposit" data-id="${esc(customer.id)}" data-name="${esc(customer.full_name || customer.customer_id)}">Deposit</button>
+            <button type="button" class="button danger small" data-action="adjust" data-kind="withdrawal" data-id="${esc(customer.id)}" data-name="${esc(customer.full_name || customer.customer_id)}">Withdraw</button>
+          </div></td>
+        </tr>`).join('')}</tbody></table></div>`;
+    }
+
+    function renderAudit(entries) {
+      if (!entries.length) return '<p class="empty-state">No account activity has been recorded yet.</p>';
+      return `<div class="table-wrap"><table>
+        <thead><tr><th>Date</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead>
+        <tbody>${entries.map(entry => `<tr>
+          <td>${esc(dateTime(entry.created_at))}</td><td>${esc(entry.actor)}</td><td>${esc(entry.action)}</td>
+          <td>${esc(JSON.stringify(entry.details))}</td>
+        </tr>`).join('')}</tbody></table></div>`;
+    }
+
+    async function loadAdminView(profile, generation) {
+      const [customersResult, productsResult, auditResult] = await Promise.all([
+        supabase.from('profiles').select('id,full_name,role,customer_id,account_no,balance,created_at').order('created_at', { ascending: false }),
+        supabase.from('products').select('id,title,description,created_at').order('created_at', { ascending: false }),
+        supabase.from('audit_log').select('id,actor,action,details,created_at').order('created_at', { ascending: false }).limit(60)
+      ]);
+      if (generation !== loadGeneration) return;
+      if (customersResult.error || productsResult.error || auditResult.error) {
+        throw customersResult.error || productsResult.error || auditResult.error;
+      }
+      const products = productsResult.data || [];
+      app.innerHTML = `${renderHeader(profile.full_name || 'Administrator', 'admin')}
+        <section class="card section">
+          <h2>Customers</h2>
+          ${renderCustomers(customersResult.data || [])}
+        </section>
+        <section class="card section">
+          <h2>Add an offering</h2>
+          <form id="product-form" class="form-stack">
+            <div class="field"><label for="product-title">Title</label><input id="product-title" name="title" maxlength="100" required></div>
+            <div class="field"><label for="product-description">Description</label><textarea id="product-description" name="description" maxlength="1000" required></textarea></div>
+            <button class="button" type="submit">Add offering</button>
+          </form>
+          <div class="admin-product-list">${products.length ? products.map(product => `
+            <article class="admin-product"><div><h3>${esc(product.title)}</h3><p>${esc(product.description)}</p></div>
+              <button type="button" class="button danger small" data-action="remove-product" data-id="${esc(product.id)}" data-title="${esc(product.title)}">Remove</button>
+            </article>`).join('') : '<p class="empty-state">There are no offerings yet.</p>'}
+          </div>
+        </section>
+        <section class="card section">
+          <h2>Activity log</h2>
+          ${renderAudit(auditResult.data || [])}
+        </section>
+        <footer>For demonstration only. No real money is held or transferred.</footer>`;
+    }
+
+    async function loadApp(session) {
+      const generation = ++loadGeneration;
+      if (!session) {
+        currentUser = null;
+        authMode = 'login';
+        renderAuth('');
+        return;
+      }
+      currentUser = session.user;
+      app.innerHTML = '<div class="auth-wrap"><p class="muted">Loading your NexaBank account…</p></div>';
+      const { data, error } = await supabase.from('profiles')
+        .select('id,full_name,role,customer_id,account_no,balance,created_at')
+        .eq('id', session.user.id).single();
+      if (generation !== loadGeneration) return;
+      if (error) {
+        showToast(error.message, true);
+        app.innerHTML = `<div class="auth-wrap"><section class="card auth-card"><h1>Account unavailable</h1>
+          <p>Your profile could not be loaded. Please try again or log out.</p>
+          <button type="button" class="button" data-action="logout">Log out</button></section></div>`;
+        return;
+      }
+      try {
+        if (data.role === 'admin') await loadAdminView(data, generation);
+        else await loadUserView(data, generation);
+      } catch (loadError) {
+        if (generation === loadGeneration) {
+          showToast(loadError.message || 'Could not load account data.', true);
+          app.innerHTML = `${renderHeader(data.full_name || 'Customer', data.role)}
+            <section class="card section"><p>Some account information could not be loaded. Please refresh to try again.</p></section>`;
+        }
+      }
+    }
+
+    async function handleAuthSubmit(form) {
+      const values = new FormData(form);
+      const email = String(values.get('email') || '').trim();
+      const password = String(values.get('password') || '');
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      setAuthMessage(authMode === 'signup' ? 'Creating your account…' : 'Logging in…', false);
+      try {
+        if (password.length < 6) throw new Error('Password must be at least 6 characters.');
+        if (authMode === 'signup') {
+          const fullName = String(values.get('fullName') || '').trim();
+          if (!fullName) throw new Error('Enter your full name.');
+          const { data, error } = await supabase.auth.signUp({
+            email, password, options: { data: { full_name: fullName } }
+          });
+          if (error) throw error;
+          if (!data.session) {
+            setAuthMessage('Check your email to confirm your account, then log in.', false);
+          } else {
+            setAuthMessage('Your account is ready. Loading your passbook…', false);
+          }
+        } else {
+          const { error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+        }
+      } catch (error) {
+        setAuthMessage(error.message || 'Authentication failed. Please try again.', true);
+        showToast(error.message || 'Authentication failed. Please try again.', true);
+      } finally {
+        const submitButton = document.querySelector('#auth-form button[type="submit"]');
+        if (submitButton) submitButton.disabled = false;
+      }
+    }
+
+    function validAmount(value, maximum) {
+      const amount = Number(value);
+      return Number.isFinite(amount) && amount >= 0.01 && amount <= maximum
+        && Math.abs(amount * 100 - Math.round(amount * 100)) < 1e-8;
+    }
+
+    app.addEventListener('click', async event => {
+      const button = event.target.closest('[data-action]');
+      if (!button) return;
+      const action = button.dataset.action;
+
+      if (action === 'toggle-auth') {
+        authMode = authMode === 'login' ? 'signup' : 'login';
+        renderAuth('');
+      } else if (action === 'logout') {
+        button.disabled = true;
+        const { error } = await supabase.auth.signOut();
+        if (error) {
+          button.disabled = false;
+          showToast(error.message, true);
+        }
+      } else if (action === 'adjust') {
+        const kind = button.dataset.kind;
+        const displayName = button.dataset.name;
+        const targetId = button.dataset.id;
+        const rawAmount = window.prompt(`${kind === 'deposit' ? 'Deposit' : 'Withdraw'} amount for ${displayName} (₹):`);
+        if (rawAmount === null) return;
+        if (!validAmount(rawAmount, Number.MAX_SAFE_INTEGER)) {
+          showToast('Enter an amount greater than zero with up to two decimal places.', true);
+          return;
+        }
+        const reason = window.prompt('Enter a reason for this adjustment:');
+        if (reason === null) return;
+        if (!reason.trim()) {
+          showToast('A reason is required for every balance adjustment.', true);
+          return;
+        }
+        const amount = Number(rawAmount) * (kind === 'withdrawal' ? -1 : 1);
+        button.disabled = true;
+        const { error } = await supabase.rpc('admin_adjust', {
+          target: targetId, amt: amount, note: reason.trim()
+        });
+        if (error) {
+          button.disabled = false;
+          showToast(error.message, true);
+          return;
+        }
+        showToast(`Balance ${kind === 'deposit' ? 'increased' : 'withdrawn'} successfully.`, false);
+        await refreshCurrentView();
+      } else if (action === 'remove-product') {
+        const productTitle = button.dataset.title || 'this offering';
+        if (!window.confirm(`Remove "${productTitle}"?`)) return;
+        button.disabled = true;
+        const { error } = await supabase.from('products').delete().eq('id', button.dataset.id);
+        if (error) {
+          button.disabled = false;
+          showToast(error.message, true);
+          return;
+        }
+        showToast('Offering removed.', false);
+        await refreshCurrentView();
+      }
+    });
+
+    async function refreshCurrentView() {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) {
+        showToast(error.message, true);
+        return;
+      }
+      await loadApp(data.session);
+    }
+
+    app.addEventListener('submit', async event => {
+      const form = event.target;
+      event.preventDefault();
+      if (form.id === 'auth-form') {
+        await handleAuthSubmit(form);
+        return;
+      }
+
+      const submitButton = form.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      if (form.id === 'transfer-form') {
+        const values = new FormData(form);
+        const toAccount = String(values.get('toAccount') || '').trim().toUpperCase();
+        const rawAmount = String(values.get('amount') || '');
+        const note = String(values.get('note') || '').trim();
+        const message = document.getElementById('transfer-message');
+        if (!validAmount(rawAmount, 500000)) {
+          message.textContent = 'Enter an amount greater than zero and no more than ₹5,00,000, with up to two decimal places.';
+          message.className = 'message money-out';
+          submitButton.disabled = false;
+          return;
+        }
+        const { error } = await supabase.rpc('transfer', {
+          to_account: toAccount, amt: Number(rawAmount), note
+        });
+        if (error) {
+          message.textContent = error.message;
+          message.className = 'message money-out';
+          showToast(error.message, true);
+          submitButton.disabled = false;
+          return;
+        }
+        message.textContent = 'Money sent successfully.';
+        message.className = 'message money-in';
+        showToast('Transfer completed.', false);
+        await refreshCurrentView();
+      } else if (form.id === 'product-form') {
+        const values = new FormData(form);
+        const title = String(values.get('title') || '').trim();
+        const description = String(values.get('description') || '').trim();
+        if (!title || !description) {
+          showToast('Enter both a title and description.', true);
+          submitButton.disabled = false;
+          return;
+        }
+        const { error } = await supabase.from('products').insert({ title, description });
+        if (error) {
+          showToast(error.message, true);
+          submitButton.disabled = false;
+          return;
+        }
+        showToast('Offering added.', false);
+        await refreshCurrentView();
+      }
+    });
+
+    supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
+        window.setTimeout(() => loadApp(session), 0);
+      }
+    });
+  </script>
+</body>
+</html>
